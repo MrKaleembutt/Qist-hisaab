@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#173d36">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="قسطوں کا حساب">
+<title>قسطوں کا حساب</title>
+<style>
+:root{--green:#173d36;--green2:#24584c;--bg:#f4f6f5;--card:#fff;--text:#182521;--muted:#687771;--line:#e3e9e6;--red:#b42318;--amber:#9a6700}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Nastaliq Urdu","Noto Naskh Arabic",sans-serif}
+header{background:var(--green);color:white;padding:18px 16px 16px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+.head{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:22px;margin:0}header small{color:#d4e5df}
+main{max-width:900px;margin:0 auto;padding:14px 12px 90px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 16px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 2px 7px #173d3608}
+.stat-label{font-size:13px;color:var(--muted)}.stat-value{font-size:22px;font-weight:750;margin-top:5px;direction:ltr;text-align:right}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 18px}
+button,.btn{border:0;border-radius:10px;padding:12px 13px;font:inherit;font-weight:650;cursor:pointer}
+.primary{background:var(--green);color:white}.secondary{background:#e8f0ed;color:var(--green)}.danger{background:#fff0ef;color:var(--red)}.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:not-allowed}
+h2{font-size:18px;margin:16px 2px 10px}.muted{color:var(--muted);font-size:13px}
+input,select,textarea{width:100%;border:1px solid #ccd7d2;border-radius:9px;padding:11px 10px;font:inherit;background:white;color:var(--text);margin-top:5px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}
+.tab{white-space:nowrap;background:#e7eeeb;color:var(--green);padding:9px 13px;border-radius:20px;font-size:14px}
+.tab.active{background:var(--green);color:white}
+.item{padding:13px 2px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}
+.item:last-child{border-bottom:0}.item strong{display:block}.amount{font-weight:750;direction:ltr;white-space:nowrap}
+.pill{font-size:12px;border-radius:20px;padding:4px 8px;background:#e9f4ee;color:#17643e;display:inline-block}
+.pill.warn{background:#fff4dc;color:var(--amber)}.pill.red{background:#ffefee;color:var(--red)}
+.hidden{display:none!important}.empty{text-align:center;padding:25px 10px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:#0007;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:650px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 15px 28px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.sheet h2{margin:0}
+.close{background:#e6ece9;color:var(--green);padding:7px 12px}
+.form-actions{display:flex;gap:8px;margin-top:16px}.form-actions button{flex:1}
+.search{margin-bottom:8px}
+.note{background:#fff8e6;border:1px solid #f2dfad;border-radius:10px;padding:11px;font-size:13px;color:#735500;margin:12px 0}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:8px 10px;display:flex;justify-content:center;z-index:4}
+.footer-inner{width:100%;max-width:900px;display:flex;gap:7px}.footer-inner button{flex:1;font-size:13px;padding:9px 4px;background:white;color:var(--muted)}.footer-inner button.active{background:#e8f0ed;color:var(--green)}
+small.ltr{direction:ltr;unicode-bidi:embed}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}.actions{grid-template-columns:repeat(4,1fr)}.modal{align-items:center}.sheet{border-radius:18px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><h1>قسطوں کا حساب</h1><small>آپ کے کاروبار کا ذاتی کھاتہ</small></div><span>📒</span></div></header>
+<main>
+<section id="dashboard">
+ <div class="stats">
+  <div class="card"><div class="stat-label">کل گاہک</div><div class="stat-value" id="sCustomers">0</div></div>
+  <div class="card"><div class="stat-label">کل بقایا رقم</div><div class="stat-value" id="sDue">0</div></div>
+  <div class="card"><div class="stat-label">آج کی وصولی</div><div class="stat-value" id="sToday">0</div></div>
+  <div class="card"><div class="stat-label">کل متوقع منافع</div><div class="stat-value" id="sProfit">0</div></div>
+ </div>
+ <div class="actions">
+  <button class="primary" onclick="openCustomer()">＋ نیا گاہک</button>
+  <button class="secondary" onclick="openContract()">＋ نیا سودا / سامان</button>
+  <button class="secondary" onclick="showTab('payments')">روپے وصول کریں</button>
+  <button class="secondary" onclick="showTab('reports')">کاروباری رپورٹ</button>
+ </div>
+ <div class="panel"><h2>حالیہ سرگرمیاں</h2><div id="recent"></div></div>
+ <div class="note">اہم: یہ ابتدائی ورژن آپ کے اسی فون میں ڈیٹا محفوظ کرتا ہے۔ فون خراب یا ایپ کا ڈیٹا صاف ہونے سے پہلے بیک اپ ضرور بنائیں۔</div>
+</section>
+<section id="customers" class="hidden">
+ <h2>گاہکوں کا ریکارڈ</h2><input class="search" id="customerSearch" placeholder="نام یا موبائل نمبر تلاش کریں" oninput="renderCustomers()">
+ <button class="primary" onclick="openCustomer()">＋ نیا گاہک شامل کریں</button>
+ <div class="panel" style="margin-top:12px" id="customerList"></div>
+</section>
+<section id="payments" class="hidden">
+ <h2>وصولی درج کریں</h2>
+ <div class="panel">
+  <label>گاہک / سودا<select id="payContract"></select></label>
+  <div class="row"><label>وصول شدہ رقم (روپے)<input id="payAmount" type="number" min="1" inputmode="decimal" placeholder="مثلاً 3000"></label>
+  <label>وصولی کی تاریخ<input id="payDate" type="date"></label></div>
+  <label>تفصیل (اختیاری)<input id="payNote" placeholder="مثلاً نقد / بینک"></label>
+  <button class="primary" style="width:100%;margin-top:8px" onclick="recordPayment()">وصولی محفوظ کریں</button>
+ </div>
+ <h2>حالیہ وصولیاں</h2><div class="panel" id="paymentList"></div>
+</section>
+<section id="reports" class="hidden">
+ <h2>کاروباری رپورٹ</h2>
+ <div class="stats">
+  <div class="card"><div class="stat-label">کل فروخت</div><div class="stat-value" id="rSales">0</div></div>
+  <div class="card"><div class="stat-label">کل خریداری</div><div class="stat-value" id="rCost">0</div></div>
+  <div class="card"><div class="stat-label">وصول شدہ رقم</div><div class="stat-value" id="rPaid">0</div></div>
+  <div class="card"><div class="stat-label">باقی منافع</div><div class="stat-value" id="rProfit">0</div></div>
+ </div>
+ <div class="panel"><h2>تمام سودے</h2><div id="contractList"></div></div>
+ <div class="note">متوقع منافع = فروخت کی قیمت − خریداری کی قیمت۔ وصول شدہ رقم الگ دکھائی جاتی ہے؛ بقایا رقم کو نقد رقم نہیں سمجھا گیا۔</div>
+</section>
+<section id="settings" class="hidden">
+ <h2>ڈیٹا اور بیک اپ</h2>
+ <div class="panel">
+  <p>اپنے تمام گاہک، سودے اور وصولیاں ایک فائل میں محفوظ کریں۔ بیک اپ فائل کسی محفوظ جگہ رکھیں۔</p>
+  <button class="primary" style="width:100%;margin:6px 0" onclick="backupData()">بیک اپ فائل بنائیں</button>
+  <label>بیک اپ فائل واپس لوڈ کریں<input id="restoreFile" type="file" accept="application/json" onchange="restoreData(event)"></label>
+  <button class="secondary" style="width:100%;margin:6px 0" onclick="exportCSV()">گاہکوں اور سودوں کی ایکسل فائل (CSV)</button>
+  <div class="note">بیک اپ واپس لوڈ کرنے سے موجودہ ریکارڈ تبدیل ہو جائے گا۔ پہلے موجودہ ڈیٹا کا بیک اپ بنا لیں۔</div>
+  <button class="danger" style="width:100%" onclick="clearAll()">تمام ڈیٹا ختم کریں</button>
+ </div>
+ <div class="panel" style="margin-top:12px"><strong>ایپ کے بارے میں</strong><p class="muted">ابتدائی ورژن 1.0 — اردو، ایک صارف، آف لائن بنیادی ریکارڈ۔</p></div>
+</section>
+</main>
+<footer><div class="footer-inner">
+ <button class="active" data-tab="dashboard" onclick="showTab('dashboard')">🏠<br>ہوم</button>
+ <button data-tab="customers" onclick="showTab('customers')">👥<br>گاہک</button>
+ <button data-tab="payments" onclick="showTab('payments')">💵<br>وصولی</button>
+ <button data-tab="reports" onclick="showTab('reports')">📊<br>رپورٹ</button>
+ <button data-tab="settings" onclick="showTab('settings')">⚙️<br>ترتیبات</button>
+</div></footer>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="sheet"><div class="sheet-head"><h2 id="modalTitle"></h2><button class="close" onclick="closeModal()">بند کریں</button></div><div id="modalBody"></div></div></div>
+<script>
+const KEY='qist_hisaab_v1';
+let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{customers:[],contracts:[],payments:[]}}catch(e){return {customers:[],contracts:[],payments:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function num(v){return Math.max(0,Number(v)||0)}
+function fmt(v){return Math.round(Number(v)||0).toLocaleString('en-US')}
+function today(){return new Date().toISOString().slice(0,10)}
+function dateFmt(d){if(!d)return '—';return new Date(d+'T00:00:00').toLocaleDateString('ur-PK')}
+function customer(id){return db.customers.find(x=>x.id===id)}
+function paid(c){return db.payments.filter(p=>p.contractId===c.id).reduce((s,p)=>s+num(p.amount),0)}
+function remaining(c){return Math.max(0,num(c.balance)-paid(c))}
+function profit(c){return num(c.salePrice)-num(c.buyPrice)}
+function showTab(t){document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));document.getElementById(t).classList.remove('hidden');document.querySelectorAll('.footer-inner button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));renderAll()}
+function openModal(title,html){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=html;document.getElementById('modal').classList.remove('hidden')}
+function closeModal(){document.getElementById('modal').classList.add('hidden')}
+function openCustomer(){
+ openModal('نیا گاہک شامل کریں',`
+ <form id="customerForm">
+ <label>گاہک کا نام *<input name="name" required maxlength="80" placeholder="پورا نام"></label>
+ <div class="row"><label>موبائل نمبر *<input name="phone" required inputmode="tel" placeholder="03XXXXXXXXX"></label><label>شناختی کارڈ نمبر<input name="cnic" placeholder="XXXXX-XXXXXXX-X"></label></div>
+ <label>پتہ<input name="address" placeholder="گھر یا علاقے کا پتہ"></label>
+ <div class="row"><label>ضامن کا نام<input name="guarantor"></label><label>ضامن کا نمبر<input name="guarantorPhone" inputmode="tel"></label></div>
+ <label>اضافی نوٹ<textarea name="notes" rows="2"></textarea></label>
+ <div class="form-actions"><button class="primary" type="submit">گاہک محفوظ کریں</button><button class="ghost" type="button" onclick="closeModal()">منسوخ</button></div></form>`);
+ document.getElementById('customerForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);db.customers.push({id:id(),name:f.get('name').trim(),phone:f.get('phone').trim(),cnic:f.get('cnic').trim(),address:f.get('address').trim(),guarantor:f.get('guarantor').trim(),guarantorPhone:f.get('guarantorPhone').trim(),notes:f.get('notes').trim(),created:today()});save();closeModal();showTab('customers')}
+}
+function openContract(customerId=''){
+ if(!db.customers.length){alert('پہلے گاہک شامل کریں۔');openCustomer();return}
+ const opts=db.customers.map(c=>`<option value="${c.id}" ${c.id===customerId?'selected':''}>${esc(c.name)} — ${esc(c.phone)}</option>`).join('');
+ openModal('نیا سودا / سامان',`
+ <form id="contractForm">
+ <label>گاہک منتخب کریں *<select name="customerId" required>${opts}</select></label>
+ <label>سامان کی تفصیل *<input name="item" required placeholder="مثلاً Samsung موبائل"></label>
+ <div class="row"><label>خریداری قیمت *<input name="buyPrice" type="number" min="0" required></label><label>فروخت قیمت *<input name="salePrice" type="number" min="1" required></label></div>
+ <div class="row"><label>ایڈوانس رقم<input name="advance" type="number" min="0" value="0"></label><label>قسط کی رقم *<input name="installment" type="number" min="1" required></label></div>
+ <div class="row"><label>قسط کا دورانیہ<select name="frequency"><option value="monthly">ماہانہ</option><option value="weekly">ہفتہ وار</option></select></label><label>پہلی قسط کی تاریخ<input name="startDate" type="date" value="${today()}" required></label></div>
+ <label>اضافی تفصیل<input name="notes" placeholder="مثلاً رنگ، ماڈل یا IMEI"></label>
+ <div class="note">باقی رقم = فروخت قیمت − ایڈوانس۔ قسط کی رقم آپ خود مقرر کریں گے۔</div>
+ <div class="form-actions"><button class="primary" type="submit">سودا محفوظ کریں</button><button class="ghost" type="button" onclick="closeModal()">منسوخ</button></div></form>`);
+ document.getElementById('contractForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),sale=num(f.get('salePrice')),advance=num(f.get('advance')),buy=num(f.get('buyPrice'));if(advance>sale){alert('ایڈوانس فروخت کی قیمت سے زیادہ نہیں ہو سکتا۔');return}let c={id:id(),customerId:f.get('customerId'),item:f.get('item').trim(),buyPrice:buy,salePrice:sale,advance,balance:sale,installment:num(f.get('installment')),frequency:f.get('frequency'),startDate:f.get('startDate'),notes:f.get('notes').trim(),created:today()};db.contracts.push(c);if(advance>0)db.payments.push({id:id(),contractId:c.id,amount:advance,date:today(),note:'ابتدائی ایڈوانس'});save();closeModal();showTab('reports')}
+}
+function recordPayment(){
+ let cid=document.getElementById('payContract').value,amount=num(document.getElementById('payAmount').value),date=document.getElementById('payDate').value,note=document.getElementById('payNote').value.trim(),c=db.contracts.find(x=>x.id===cid);
+ if(!c){alert('براہ کرم سودا منتخب کریں۔');return}if(amount<=0){alert('درست رقم درج کریں۔');return}if(amount>remaining(c)){if(!confirm('یہ رقم بقایا رقم سے زیادہ ہے۔ کیا اضافی رقم بھی وصول شدہ کے طور پر درج کرنی ہے؟'))return}
+ db.payments.push({id:id(),contractId:cid,amount,date,note});save();document.getElementById('payAmount').value='';document.getElementById('payNote').value='';alert('وصولی محفوظ ہو گئی۔')
+}
+function renderAll(){
+ const totalDue=db.contracts.reduce((s,c)=>s+remaining(c),0),todayPaid=db.payments.filter(p=>p.date===today()).reduce((s,p)=>s+num(p.amount),0),totalProfit=db.contracts.reduce((s,c)=>s+profit(c),0);
+ set('sCustomers',fmt(db.customers.length));set('sDue',fmt(totalDue));set('sToday',fmt(todayPaid));set('sProfit',fmt(totalProfit));
+ set('rSales',fmt(db.contracts.reduce((s,c)=>s+num(c.salePrice),0)));set('rCost',fmt(db.contracts.reduce((s,c)=>s+num(c.buyPrice),0)));set('rPaid',fmt(db.payments.reduce((s,p)=>s+num(p.amount),0)));set('rProfit',fmt(totalProfit));
+ renderCustomers();renderContracts();renderPayments();renderRecent();fillPaySelect();
+}
+function set(id,v){document.getElementById(id).textContent=v}
+function renderCustomers(){let q=(document.getElementById('customerSearch')?.value||'').toLowerCase();let arr=db.customers.filter(c=>(c.name+' '+c.phone).toLowerCase().includes(q));let el=document.getElementById('customerList');if(!el)return;el.innerHTML=arr.length?arr.map(c=>{let cs=db.contracts.filter(x=>x.customerId===c.id),due=cs.reduce((s,x)=>s+remaining(x),0);return `<div class="item"><div><strong>${esc(c.name)}</strong><div class="muted">${esc(c.phone)} · ${cs.length} سودے</div><div class="muted">بقایا: ${fmt(due)} روپے</div></div><button class="secondary" onclick="customerDetail('${c.id}')">تفصیل</button></div>`}).join(''):'<div class="empty">ابھی کوئی گاہک درج نہیں کیا گیا۔</div>'}
+function customerDetail(cid){let c=customer(cid);if(!c)return;let cs=db.contracts.filter(x=>x.customerId===cid);openModal('گاہک کی تفصیل',`<div class="panel"><strong>${esc(c.name)}</strong><p>${esc(c.phone)}<br>${esc(c.cnic||'شناختی کارڈ درج نہیں')}<br>${esc(c.address||'پتہ درج نہیں')}</p><p class="muted">ضامن: ${esc(c.guarantor||'—')} ${esc(c.guarantorPhone||'')}</p></div><h2>سودے</h2>${cs.length?cs.map(x=>`<div class="item"><div><strong>${esc(x.item)}</strong><div class="muted">فروخت: ${fmt(x.salePrice)} · بقایا: ${fmt(remaining(x))}</div></div><button class="secondary" onclick="contractDetail('${x.id}')">کھولیں</button></div>`).join(''):'<p class="empty">کوئی سودا نہیں</p>'}<button class="primary" style="width:100%;margin-top:12px" onclick="openContract('${c.id}')">اس گاہک کا نیا سودا</button>`)}
+function renderContracts(){let el=document.getElementById('contractList');if(!el)return;el.innerHTML=db.contracts.length?db.contracts.slice().reverse().map(c=>`<div class="item"><div><strong>${esc(customer(c.customerId)?.name||'نامعلوم')} — ${esc(c.item)}</strong><div class="muted">فروخت ${fmt(c.salePrice)} · وصول ${fmt(paid(c))} · بقایا ${fmt(remaining(c))}</div></div><button class="secondary" onclick="contractDetail('${c.id}')">تفصیل</button></div>`).join(''):'<div class="empty">ابھی کوئی سودا نہیں۔</div>'}
+function contractDetail(cid){let c=db.contracts.find(x=>x.id===cid);if(!c)return;let ps=db.payments.filter(p=>p.contractId===cid);openModal('سودے کی تفصیل',`<div class="panel"><strong>${esc(customer(c.customerId)?.name||'نامعلوم')} — ${esc(c.item)}</strong><p>خریداری: ${fmt(c.buyPrice)} روپے<br>فروخت: ${fmt(c.salePrice)} روپے<br>ایڈوانس: ${fmt(c.advance)} روپے<br>کل وصولی: ${fmt(paid(c))} روپے<br><strong>بقایا: ${fmt(remaining(c))} روپے</strong><br>متوقع منافع: ${fmt(profit(c))} روپے</p><p class="muted">${c.frequency==='weekly'?'ہفتہ وار':'ماہانہ'} قسط: ${fmt(c.installment)} · پہلی تاریخ: ${dateFmt(c.startDate)}</p></div><button class="primary" style="width:100%" onclick="closeModal();showTab('payments');document.getElementById('payContract').value='${c.id}'">اس سودے کی قسط وصول کریں</button><h2>ادائیگیوں کی تاریخ</h2>${ps.length?ps.map(p=>`<div class="item"><div>${dateFmt(p.date)}<div class="muted">${esc(p.note||'وصولی')}</div></div><strong class="amount">${fmt(p.amount)} روپے</strong></div>`).join(''):'<div class="empty">ابھی کوئی وصولی نہیں</div>'}`)}
+function renderPayments(){let el=document.getElementById('paymentList');if(!el)return;let ps=db.payments.slice().sort((a,b)=>b.date.localeCompare(a.date));el.innerHTML=ps.length?ps.slice(0,40).map(p=>{let c=db.contracts.find(x=>x.id===p.contractId);return `<div class="item"><div><strong>${esc(customer(c?.customerId)?.name||'نامعلوم')}</strong><div class="muted">${esc(c?.item||'')} · ${dateFmt(p.date)}</div></div><strong class="amount">${fmt(p.amount)}</strong></div>`}).join(''):'<div class="empty">ابھی کوئی وصولی درج نہیں۔</div>'}
+function fillPaySelect(){let el=document.getElementById('payContract');if(!el)return;let old=el.value;let list=db.contracts.filter(c=>remaining(c)>0);el.innerHTML=list.map(c=>`<option value="${c.id}">${esc(customer(c.customerId)?.name||'نامعلوم')} — ${esc(c.item)} (بقایا ${fmt(remaining(c))})</option>`).join('')||'<option value="">کوئی بقایا سودا نہیں</option>';if(list.some(c=>c.id===old))el.value=old;let d=document.getElementById('payDate');if(d&&!d.value)d.value=today()}
+function renderRecent(){let el=document.getElementById('recent');let ps=db.payments.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);el.innerHTML=ps.length?ps.map(p=>{let c=db.contracts.find(x=>x.id===p.contractId);return `<div class="item"><div><strong>${esc(customer(c?.customerId)?.name||'نامعلوم')}</strong><div class="muted">${dateFmt(p.date)}</div></div><strong class="amount">${fmt(p.amount)}</strong></div>`}).join(''):'<div class="empty">ابھی کوئی سرگرمی نہیں۔ نیا گاہک شامل کر کے آغاز کریں۔</div>'}
+function backupData(){let blob=new Blob([JSON.stringify({version:1,exported:new Date().toISOString(),data:db},null,2)],{type:'application/json'});download(blob,'qist-hisaab-backup-'+today()+'.json')}
+function restoreData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result),d=x.data||x;if(!Array.isArray(d.customers)||!Array.isArray(d.contracts)||!Array.isArray(d.payments))throw Error();if(!confirm('موجودہ ریکارڈ کی جگہ بیک اپ کا ریکارڈ آ جائے گا۔ جاری رکھیں؟'))return;db=d;save();alert('بیک اپ کامیابی سے واپس آ گیا۔')}catch(err){alert('یہ درست بیک اپ فائل نہیں ہے۔')}e.target.value=''};r.readAsText(file)}
+function exportCSV(){let rows=[['گاہک','فون','سامان','خریداری','فروخت','ایڈوانس','وصولی','بقایا','منافع']];db.contracts.forEach(c=>rows.push([customer(c.customerId)?.name||'',customer(c.customerId)?.phone||'',c.item,c.buyPrice,c.salePrice,c.advance,paid(c),remaining(c),profit(c)]));let csv='\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'qist-hisaab-report.csv')}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function clearAll(){if(confirm('کیا آپ واقعی تمام گاہک، سودے اور وصولیاں ختم کرنا چاہتے ہیں؟'))if(confirm('یہ عمل واپس نہیں ہو سکتا۔ کیا آپ کے پاس بیک اپ موجود ہے؟')){db={customers:[],contracts:[],payments:[]};save();alert('تمام ریکارڈ ختم کر دیا گیا۔')}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+renderAll();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+</body></html>
